@@ -20,7 +20,7 @@ Give your AI assistant a few app screenshots and your logo. Get back a vertical 
 - **ChatGPT, Zoolingo (found the screenshots online by itself):** https://youtube.com/shorts/Etepru8-I_o
 - **ChatGPT, Daymark (an app ChatGPT invented by itself):** https://youtube.com/shorts/rW2rxjAY81M
 
-Read the full story: [ARTICLE URL]
+Read the full story: [Free AI Skill That Turns App Screenshots Into Animated Video Ads](https://postdovo.com/free-ai-skill-animated-app-video-ads/)
 
 ### What it does
 
