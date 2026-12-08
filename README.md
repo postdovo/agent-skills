@@ -17,6 +17,7 @@ Give your AI assistant a few app screenshots and your logo. Get back a vertical 
 ### See what it makes
 
 - **Claude, Zoolingo (real app):** https://youtube.com/shorts/mkmg1XZyKNM
+- **ChatGPT, Zoolingo (found the screenshots online by itself):** https://youtube.com/shorts/Etepru8-I_o
 - **ChatGPT, Daymark (an app ChatGPT invented by itself):** https://youtube.com/shorts/rW2rxjAY81M
 
 Read the full story: [ARTICLE URL]
