@@ -35,9 +35,19 @@ and "an ad":
 
 **Hard requirement: do not start without the screenshots AND the logo/app icon.** The whole brand
 (colours, fonts, style) is taken from them and saved as a brand kit. If either is missing, ask for it
-and stop there: no plan, no drafts, no placeholder colours, no "default" look. The only exception is
-a saved brand kit (`brand.json`) from an earlier ad for the same app: then screenshots are still
-needed for the content, but the logo/brand step can reuse the kit.
+and stop there: no plan, no drafts, no placeholder colours, no "default" look.
+
+Two ways to get them:
+- **The person uploads them** (preferred).
+- **The official store page:** if the person gives the app's name or its App Store / Google Play
+  link and you can browse the web, you may download the screenshots and icon from that official
+  store listing yourself (full size, not thumbnails). Then show the person what you found (how many
+  screenshots, the icon) and ask them to confirm it is their app before you continue. Never use
+  images from other sites, and never invent screens.
+
+If neither is possible (no web access, the app is not in a store, or the listing has fewer than 3
+screenshots), ask for the files and stop. A saved brand kit (`brand.json`) from an earlier ad for
+the same app can replace the logo/brand step, but screenshots are still needed for the content.
 
 Minimum to start: **at least 3 screenshots** of the app and **the logo or app icon** (PNG/JPG/SVG
 converted to PNG, ideally ≥ 512 px). Check the files you received: count them, check sizes, and
