@@ -60,7 +60,7 @@ Next time, upload your **brand kit** zip together with your new screenshots to k
 
 ### Good to know
 
-- The first run downloads the voice model (about 350 MB, from GitHub) and your fonts (from Google Fonts via npm), so it takes a little longer.
+- The first run downloads the voice model (about 350 MB, from GitHub) and your fonts (Google Fonts, from the npm registry), so it takes a little longer.
 - Rendering a 25-second ad takes about 1–2 minutes.
 - Characters from flat screenshots can move, bounce and turn, but they can't blink or talk unless you provide layered artwork.
 - Results vary by assistant. Each one makes its own creative choices within the same rules.

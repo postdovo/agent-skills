@@ -26,7 +26,7 @@ Main pieces
     render_segments(frame_fn, cuts, outdir)  -> one MP4 per segment, then concat (see join())
     preview(frame_fn, times, outdir)    -> stills to check before the full render
 """
-import os, math, subprocess, sys
+import os, math, subprocess, sys, io, json, re, tarfile, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -35,6 +35,46 @@ W, H, FPS = 1080, 1920, 30
 # ---------------------------------------------------------------- fonts
 FONT_DIR = os.path.expanduser("~/.adkit_fonts")
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+def https_open(url, timeout):
+    """urlopen with certificate checking always on. Tries the system certificates first (this also honours
+    SSL_CERT_FILE, which sandboxes behind a proxy rely on), then the certifi bundle if it is installed, because some
+    Python installs (notably python.org builds on macOS) ship without root certificates."""
+    import ssl, urllib.error
+    contexts = [ssl.create_default_context()]
+    try:
+        import certifi
+        contexts.append(ssl.create_default_context(cafile=certifi.where()))
+    except ImportError:
+        pass
+    for ctx in contexts:
+        try:
+            return urllib.request.urlopen(url, timeout=timeout, context=ctx)
+        except urllib.error.URLError as e:
+            if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError): raise
+    sys.exit("Python cannot verify HTTPS certificates here. Fix it once with:\n"
+             "    python3 -m pip install certifi\n"
+             "(on macOS with a python.org Python you can instead run 'Install Certificates.command' from the Python folder in Applications)")
+
+def _install_font_package(slug, d):
+    """Download @expo-google-fonts/<slug> from the npm registry (https, no npm needed) and unpack only its
+    font files into <d>/package/<weight>/..., refusing any path that would land outside <d>."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+        raise ValueError(f"not a Google Fonts family name: {slug!r}")
+    with https_open(f"https://registry.npmjs.org/@expo-google-fonts%2f{slug}/latest", 60) as r:
+        tarball = json.load(r)["dist"]["tarball"]
+    if not tarball.startswith("https://registry.npmjs.org/"): raise ValueError("unexpected download address")
+    with https_open(tarball, 180) as r:
+        data = r.read()
+    os.makedirs(d, exist_ok=True)
+    root = os.path.realpath(d)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        for m in tar.getmembers():
+            if not m.isfile() or not m.name.lower().endswith((".ttf", ".otf")): continue
+            dest = os.path.realpath(os.path.join(d, m.name))
+            if not dest.startswith(root + os.sep): continue
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with tar.extractfile(m) as src, open(dest, "wb") as out: out.write(src.read())
+    if not os.path.isdir(f"{d}/package"): raise FileNotFoundError(f"no font files in the npm package for {slug}")
 def load_font(family, weight=700):
     """Path to a font file. `family` is either a path to the person's .ttf/.otf, or a Google Fonts
     family name ("Baloo 2", "Inter", "Montserrat"...), installed on demand from npm
@@ -43,8 +83,7 @@ def load_font(family, weight=700):
     slug = family.lower().replace(" ", "-")
     d = f"{FONT_DIR}/{slug}"
     if not os.path.isdir(f"{d}/package"):
-        os.makedirs(d, exist_ok=True)
-        subprocess.run(f"npm pack @expo-google-fonts/{slug} --silent >/dev/null && tar xzf *.tgz", shell=True, cwd=d, check=True)
+        _install_font_package(slug, d)
     import glob, re
     best = None
     for f in glob.glob(f"{d}/package/*/*.ttf"):

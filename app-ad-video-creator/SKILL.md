@@ -152,6 +152,16 @@ Text-heavy interface screens: keep them in the phone mockup and animate *inside*
 
 ## Step 5 — Build with the helper scripts
 
+**Setup, once per environment** (run it as a visible command; the scripts never install anything themselves):
+
+```bash
+python3 -m pip install -q numpy pillow scipy kokoro-onnx soundfile certifi
+ffmpeg -version | head -1      # ffmpeg must already be installed
+```
+If pip refuses to install into a system Python, add `--break-system-packages`. The scripts download two
+things on first use over HTTPS: Google font files from the npm registry (into `~/.adkit_fonts`) and the
+voice model from GitHub (into `~/.kokoro`). If a download is blocked, tell the person; don't look for a workaround.
+
 Scripts are in `scripts/` next to this file. Work in a folder with the person's files and copy
 `adkit.py` and `template_ad.py` there.
 

@@ -14,22 +14,55 @@ Good voices: af_heart (warm female, default), af_bella (bright female), am_micha
 am_fenrir (energetic male), bf_emma (British female). Use speed 1.0-1.1.
 Model files (~350 MB) are downloaded from GitHub on first use into ~/.kokoro.
 """
-import json, os, subprocess, sys
+import json, os, sys, urllib.request
 import numpy as np
 
 KDIR = os.path.expanduser("~/.kokoro")
 URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 
+def https_open(url, timeout):
+    """urlopen with certificate checking always on. Tries the system certificates first (this also honours
+    SSL_CERT_FILE, which sandboxes behind a proxy rely on), then the certifi bundle if it is installed, because some
+    Python installs (notably python.org builds on macOS) ship without root certificates."""
+    import ssl, urllib.error
+    contexts = [ssl.create_default_context()]
+    try:
+        import certifi
+        contexts.append(ssl.create_default_context(cafile=certifi.where()))
+    except ImportError:
+        pass
+    for ctx in contexts:
+        try:
+            return urllib.request.urlopen(url, timeout=timeout, context=ctx)
+        except urllib.error.URLError as e:
+            if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError): raise
+    sys.exit("Python cannot verify HTTPS certificates here. Fix it once with:\n"
+             "    python3 -m pip install certifi\n"
+             "(on macOS with a python.org Python you can instead run 'Install Certificates.command' from the Python folder in Applications)")
+
+def download(url, dest):
+    """Fetch url (https) into dest; the file only appears under its final name once it is complete."""
+    tmp = dest + ".part"
+    with https_open(url, 120) as r, open(tmp, "wb") as fh:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk: break
+            fh.write(chunk)
+    os.replace(tmp, dest)
+
 def ensure():
     try:
         import kokoro_onnx, soundfile  # noqa
     except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "-q", "kokoro-onnx", "soundfile"], check=True)
+        sys.exit("Missing Python packages. Install them once, then run this again:\n"
+                 "    python3 -m pip install kokoro-onnx soundfile\n"
+                 "(add --break-system-packages if pip refuses to install into a system Python)")
     os.makedirs(KDIR, exist_ok=True)
     for f in ["kokoro-v1.0.onnx", "voices-v1.0.bin"]:
         p = f"{KDIR}/{f}"
         if not os.path.exists(p) or os.path.getsize(p) < 1_000_000:
-            subprocess.run(["curl", "-sL", "-o", p, URL+f], check=True)
+            print(f"downloading {f} ...", flush=True)
+            download(URL + f, p)
 
 def lines(script, voice="af_heart", speed=1.05):
     ensure()
