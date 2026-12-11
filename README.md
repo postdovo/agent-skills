@@ -1,4 +1,4 @@
-# Agent Skills by PostDovo
+# Agent Skills by [PostDovo](https://postdovo.com)
 
 Free, open-source skills that give AI assistants new abilities. They work in **Claude** and **ChatGPT**.
 

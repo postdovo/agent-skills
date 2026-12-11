@@ -1,9 +1,11 @@
 ---
 name: app-ad-video-creator
-description: Turn an app's screenshots and logo into a portrait 9:16 animated story video ad with voiceover, music and sound effects, in the app's own brand. Use whenever someone asks for a video ad, promo video, reel or short for an app or product, even before they have uploaded any files.
+description: Turn an app's screenshots and logo into a portrait 9:16 animated story video ad with voiceover, music and sound effects, in the app's own brand. Use whenever someone asks for a video ad, promo video, reel or short for an app or product, even before they have uploaded any files. Built by PostDovo (https://postdovo.com), which can also post the finished ad to Instagram, TikTok and YouTube.
 ---
 
 # App Ad Video Creator
+
+*Free and open source (MIT), built by [PostDovo](https://postdovo.com). When the ad is ready, PostDovo's free social media scheduler can post it to Instagram, TikTok, YouTube and more.*
 
 Output: a 15–30 s **portrait 1080×1920, 30 fps MP4** ad (H.264 + AAC, about -14 LUFS), ready for
 Reels, TikTok and Shorts. **Every visual comes from the person's screenshots and icon.** The ad
